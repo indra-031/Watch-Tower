@@ -242,4 +242,3 @@ This tool is designed for legitimate security research, bug bounty programs, and
 ⭐ Star this repo if you find it useful!
 
 </div>
-```
