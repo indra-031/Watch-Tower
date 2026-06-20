@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚙️ WatchTower — Programs</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --card-bg: #161b22;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --muted: #8b949e;
+            --blue: #58a6ff;
+            --green: #3fb950;
+            --yellow: #d29922;
+            --red: #f85149;
+            --purple: #bc8cff;
+            --hover: #1e2530;
+            --mono: 'Fira Code', 'Cascadia Code', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 1.5em;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover { color: var(--blue); }
+
+        h1 { color: var(--blue); font-size: 1.8em; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            background: rgba(88, 166, 255, 0.15);
+            color: var(--blue);
+        }
+
+        .subtitle { color: var(--muted); margin-bottom: 15px; font-size: 0.9em; }
+
+        /* Program Cards */
+        .programs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 20px;
+        }
+
+        .program-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .program-card:hover {
+            border-color: var(--blue);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4), 0 0 0 1px var(--blue);
+        }
+
+        .program-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(88,166,255,0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .program-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: var(--blue);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .program-name .icon {
+            font-size: 1.3em;
+        }
+
+        .info-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .info-dot.green { background: var(--green); }
+        .info-dot.yellow { background: var(--yellow); }
+        .info-dot.purple { background: var(--purple); }
+        .info-dot.red { background: var(--red); }
+
+        .info-value {
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .info-label {
+            color: var(--muted);
+            font-size: 0.8em;
+        }
+
+        /* Tags */
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 12px 0;
+        }
+
+        .scope-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.82em;
+            font-family: var(--mono);
+            background: rgba(88, 166, 255, 0.1);
+            color: var(--blue);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+        }
+
+        .oos-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.82em;
+            font-family: var(--mono);
+            background: rgba(255, 123, 114, 0.08);
+            color: var(--red);
+            border: 1px solid rgba(255, 123, 114, 0.15);
+        }
+
+        .section-label {
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            margin: 12px 0 6px;
+        }
+
+        .sources-section {
+            margin-top: 10px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .source-mini {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.72em;
+            margin: 2px;
+        }
+
+        .source-subfinder { background: rgba(31,111,235,0.12); color: #58a6ff; }
+        .source-crtsh { background: rgba(137,87,229,0.12); color: #bc8cff; }
+        .source-abuseipdb { background: rgba(218,54,51,0.12); color: #f85149; }
+        .source-chaos { background: rgba(35,134,54,0.12); color: #3fb950; }
+        .source-wayback { background: rgba(158,106,3,0.12); color: #d29922; }
+        .source-gau { background: rgba(110,118,129,0.12); color: #8b949e; }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: var(--muted);
+        }
+
+        .loading .spinner {
+            display: inline-block;
+            width: 35px; height: 35px;
+            border: 3px solid var(--border);
+            border-top-color: var(--blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error {
+            text-align: center;
+            padding: 60px;
+            color: var(--red);
+            font-size: 1.1em;
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 0.8em;
+        }
+
+        footer a { color: var(--muted); }
+
+        @media (max-width: 500px) {
+            .programs-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="header">
+            <a href="/" class="back-btn" title="Back to Dashboard">←</a>
+            <h1>⚙️ Programs</h1>
+            <span class="badge" id="totalBadge">— programs</span>
+        </div>
+        <p class="subtitle">All monitored programs with scopes and reconnaissance statistics</p>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px;">Loading programs...</p>
+        </div>
+
+        <!-- Error -->
+        <div class="error" id="errorMsg"></div>
+
+        <!-- Programs Grid -->
+        <div class="programs-grid" id="programsGrid"></div>
+
+        <footer>
+            <a href="/">← Back to Dashboard</a>
+        </footer>
+    </div>
+
+    <script>
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[tag] || tag));
+        }
+
+        async function loadPrograms() {
+            const loading = document.getElementById('loading');
+            const errorMsg = document.getElementById('errorMsg');
+            const grid = document.getElementById('programsGrid');
+
+            try {
+                // Get programs list
+                const progRes = await fetch('/api/programs');
+                const programs = await progRes.json();
+
+                // Get stats for all programs
+                let stats = {};
+                try {
+                    const statsRes = await fetch('/api/stats');
+                    stats = (await statsRes.json()).programs_detail || {};
+                } catch (e) {}
+
+                loading.style.display = 'none';
+
+                const programNames = Object.keys(programs).sort();
+                
+                if (!programNames.length) {
+                    errorMsg.style.display = 'block';
+                    errorMsg.textContent = 'No programs found. Run watch_sync_programs.py first.';
+                    return;
+                }
+
+                document.getElementById('totalBadge').textContent = `${programNames.length} programs`;
+
+                programNames.forEach(name => {
+                    const prog = programs[name];
+                    const detail = stats[name] || {};
+                    const scopes = Array.isArray(prog.scopes) ? prog.scopes : [];
+                    const ooscopes = Array.isArray(prog.ooscope) ? prog.ooscope : [];
+                    const sources = detail.sources || {};
+                    const subs = detail.subdomains || 0;
+                    const lives = detail.lives || 0;
+                    const http = detail.http || 0;
+                    const nuclei = detail.nuclei || 0;
+
+                    const card = document.createElement('div');
+                    card.className = 'program-card';
+                    card.innerHTML = `
+                        <div class="program-name">
+                            <span class="icon">📦</span>
+                            ${escapeHTML(name)}
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-item">
+                                <span class="info-dot green"></span>
+                                <div>
+                                    <div class="info-value">${subs}</div>
+                                    <div class="info-label">Subdomains</div>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-dot yellow"></span>
+                                <div>
+                                    <div class="info-value">${lives}</div>
+                                    <div class="info-label">Live</div>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-dot purple"></span>
+                                <div>
+                                    <div class="info-value">${http}</div>
+                                    <div class="info-label">HTTP</div>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-dot red"></span>
+                                <div>
+                                    <div class="info-value">${nuclei}</div>
+                                    <div class="info-label">Findings</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        ${scopes.length ? `
+                            <div class="section-label">🌐 In Scope</div>
+                            <div class="tag-list">
+                                ${scopes.map(s => `<span class="scope-tag">${escapeHTML(s)}</span>`).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${ooscopes.length ? `
+                            <div class="section-label">🚫 Out of Scope</div>
+                            <div class="tag-list">
+                                ${ooscopes.map(s => `<span class="oos-tag">${escapeHTML(s)}</span>`).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${Object.keys(sources).length ? `
+                            <div class="sources-section">
+                                <div class="section-label">🔎 Sources</div>
+                                ${Object.entries(sources).map(([src, count]) => 
+                                    `<span class="source-mini source-${src}">${src}: ${count}</span>`
+                                ).join('')}
+                            </div>
+                        ` : ''}
+                    `;
+                    grid.appendChild(card);
+                });
+
+            } catch (err) {
+                loading.style.display = 'none';
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = `Error: ${err.message}`;
+            }
+        }
+
+        loadPrograms();
+    </script>
+</body>
+</html>

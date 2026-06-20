@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 WatchTower — Fresh Live Subdomains</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --card-bg: #161b22;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --muted: #8b949e;
+            --blue: #58a6ff;
+            --green: #3fb950;
+            --yellow: #d29922;
+            --red: #f85149;
+            --purple: #bc8cff;
+            --hover: #1e2530;
+            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --mono: 'Fira Code', 'Cascadia Code', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 1.5em;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover { color: var(--blue); }
+
+        h1 { color: var(--green); font-size: 1.8em; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--green);
+        }
+
+        .subtitle { color: var(--muted); margin-bottom: 15px; font-size: 0.9em; }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-group label {
+            color: var(--muted);
+            font-size: 0.85em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        select, input {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-family: inherit;
+            font-size: 0.88em;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--blue);
+        }
+
+        .search-input {
+            min-width: 200px;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            padding: 12px 18px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+
+        .stat-dot.green { background: var(--green); }
+        .stat-dot.blue { background: var(--blue); }
+
+        .stat-value { font-weight: 700; }
+        .stat-label { color: var(--muted); font-size: 0.85em; }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        th {
+            background: linear-gradient(180deg, #0d1117, #161b22);
+            color: var(--blue);
+            font-weight: 600;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        tr:hover { background-color: var(--hover); }
+        tr:last-child td { border-bottom: none; }
+
+        td { font-size: 0.9em; }
+        td:first-child {
+            color: var(--muted);
+            text-align: center;
+            width: 40px;
+        }
+
+        .host-cell {
+            color: #79c0ff;
+            font-weight: 600;
+        }
+
+        .ip-tag {
+            display: inline-block;
+            padding: 2px 7px;
+            margin: 1px;
+            border-radius: 4px;
+            font-size: 0.78em;
+            background: rgba(188, 140, 255, 0.1);
+            color: var(--purple);
+            font-family: var(--mono);
+        }
+
+        .source-tag {
+            display: inline-block;
+            padding: 2px 7px;
+            margin: 1px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .source-subfinder { background: rgba(31, 111, 235, 0.15); color: #58a6ff; }
+        .source-crtsh { background: rgba(137, 87, 229, 0.15); color: #bc8cff; }
+        .source-abuseipdb { background: rgba(218, 54, 51, 0.15); color: #f85149; }
+        .source-chaos { background: rgba(35, 134, 54, 0.15); color: #3fb950; }
+        .source-wayback { background: rgba(158, 106, 3, 0.15); color: #d29922; }
+        .source-gau { background: rgba(110, 118, 129, 0.15); color: #8b949e; }
+        .source-crtmon { background: rgba(63, 185, 80, 0.15); color: #3fb950; }
+
+        .new-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            font-weight: 700;
+            background: rgba(63, 185, 80, 0.2);
+            color: var(--green);
+            margin-left: 5px;
+        }
+
+        .time-cell {
+            color: var(--muted);
+            font-size: 0.82em;
+        }
+
+        /* Pagination */
+        .pagination {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pagination button {
+            background: var(--card-bg);
+            color: var(--blue);
+            border: 1px solid var(--border);
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .pagination button:hover { background: var(--hover); }
+        .pagination button.active {
+            background: var(--blue);
+            color: var(--bg);
+            font-weight: bold;
+            border-color: var(--blue);
+        }
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .pagination .page-info {
+            color: var(--muted);
+            font-size: 0.85em;
+            padding: 0 10px;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+        }
+
+        .loading .spinner {
+            display: inline-block;
+            width: 30px; height: 30px;
+            border: 3px solid var(--border);
+            border-top-color: var(--blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: var(--red);
+            font-size: 1.1em;
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 0.8em;
+        }
+
+        footer a { color: var(--muted); }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.3em; }
+            .controls { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- Header -->
+        <div class="header">
+            <a href="/" class="back-btn" title="Back to Dashboard">←</a>
+            <h1>🌿 Fresh Live Subdomains</h1>
+            <span class="badge">Last 24 Hours</span>
+        </div>
+        <p class="subtitle">Recently discovered subdomains confirmed alive via DNS resolution</p>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="control-group">
+                <label>📦 Program:</label>
+                <select id="programFilter">
+                    <option value="">All Programs</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>🔎 Search:</label>
+                <input type="text" id="searchInput" class="search-input" placeholder="Filter subdomains...">
+            </div>
+            <div class="control-group">
+                <label>🏷️ Source:</label>
+                <select id="sourceFilter">
+                    <option value="">All Sources</option>
+                    <option value="subfinder">Subfinder</option>
+                    <option value="crtsh">CRT.sh</option>
+                    <option value="abuseipdb">AbuseIPDB</option>
+                    <option value="chaos">Chaos</option>
+                    <option value="wayback">Wayback</option>
+                    <option value="gau">GAU</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-dot green"></span>
+                <span class="stat-value" id="totalCount">—</span>
+                <span class="stat-label">Total Fresh</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-dot blue"></span>
+                <span class="stat-value" id="uniqueIPs">—</span>
+                <span class="stat-label">Unique IPs</span>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px;">Loading fresh live subdomains...</p>
+        </div>
+
+        <!-- Error -->
+        <div class="error" id="errorMsg"></div>
+
+        <!-- Table -->
+        <div class="table-wrapper" id="tableWrapper" style="display: none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Subdomain</th>
+                        <th>Program</th>
+                        <th>Domain</th>
+                        <th>IPs</th>
+                        <th>Last Seen</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination"></div>
+
+        <footer>
+            <a href="/">← Back to Dashboard</a>
+        </footer>
+    </div>
+
+    <script>
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[tag] || tag));
+        }
+
+        let allRows = [];
+        const rowsPerPage = 50;
+        let currentPage = 1;
+
+        function renderPage(rows, page) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            const start = (page - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+            const pageRows = rows.slice(start, end);
+
+            pageRows.forEach((row, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${start + i + 1}</td>
+                    <td class="host-cell">${escapeHTML(row.subdomain)}</td>
+                    <td>${escapeHTML(row.program)}</td>
+                    <td>${escapeHTML(row.domain)}</td>
+                    <td>${row.ipsHTML}</td>
+                    <td class="time-cell">${escapeHTML(row.last_seen)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderPagination(totalRows) {
+            const pag = document.getElementById('pagination');
+            pag.innerHTML = '';
+            const totalPages = Math.ceil(totalRows / rowsPerPage);
+            if (totalPages <= 1) return;
+
+            const prev = document.createElement('button');
+            prev.textContent = '← Prev';
+            prev.disabled = currentPage === 1;
+            prev.onclick = () => { currentPage--; applyFilters(); };
+            pag.appendChild(prev);
+
+            const info = document.createElement('span');
+            info.className = 'page-info';
+            info.textContent = `Page ${currentPage} of ${totalPages} (${totalRows} results)`;
+            pag.appendChild(info);
+
+            const next = document.createElement('button');
+            next.textContent = 'Next →';
+            next.disabled = currentPage === totalPages;
+            next.onclick = () => { currentPage++; applyFilters(); };
+            pag.appendChild(next);
+        }
+
+        function applyFilters() {
+            const programVal = document.getElementById('programFilter').value;
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+            const sourceVal = document.getElementById('sourceFilter').value;
+
+            let filtered = allRows;
+
+            if (programVal) {
+                filtered = filtered.filter(r => r.program === programVal);
+            }
+            if (searchVal) {
+                filtered = filtered.filter(r => r.subdomain.toLowerCase().includes(searchVal));
+            }
+            if (sourceVal) {
+                filtered = filtered.filter(r => r.sources && r.sources.includes(sourceVal));
+            }
+
+            if (currentPage > Math.ceil(filtered.length / rowsPerPage)) {
+                currentPage = 1;
+            }
+
+            renderPage(filtered, currentPage);
+            renderPagination(filtered.length);
+        }
+
+        async function loadData() {
+            const loading = document.getElementById('loading');
+            const errorMsg = document.getElementById('errorMsg');
+            const tableWrapper = document.getElementById('tableWrapper');
+            const programFilter = document.getElementById('programFilter');
+
+            try {
+                // Get all programs first
+                const progRes = await fetch('/api/programs');
+                const programs = await progRes.json();
+                const programNames = Object.keys(programs).sort();
+
+                // Populate program filter
+                programNames.forEach(name => {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name;
+                    programFilter.appendChild(opt);
+                });
+
+                // Collect fresh lives from all programs
+                let allLives = [];
+                const uniqueIPSet = new Set();
+
+                for (const progName of programNames) {
+                    try {
+                        const res = await fetch(`/api/lives/${progName}/fresh`);
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.lives) {
+                                data.lives.forEach(live => {
+                                    allLives.push({
+                                        ...live,
+                                        program: progName,
+                                    });
+                                    if (live.ips) {
+                                        (Array.isArray(live.ips) ? live.ips : [live.ips]).forEach(ip => {
+                                            if (ip) uniqueIPSet.add(ip);
+                                        });
+                                    }
+                                });
+                            }
+                        }
+                    } catch (e) {
+                        // Skip failed
+                    }
+                }
+
+                loading.style.display = 'none';
+
+                if (!allLives.length) {
+                    errorMsg.style.display = 'block';
+                    errorMsg.textContent = 'No fresh live subdomains found in the last 24 hours.';
+                    return;
+                }
+
+                // Sort by last_seen desc
+                allLives.sort((a, b) => (b.last_seen || '').localeCompare(a.last_seen || ''));
+
+                // Update stats
+                document.getElementById('totalCount').textContent = allLives.length;
+                document.getElementById('uniqueIPs').textContent = uniqueIPSet.size;
+
+                // Build rows
+                allRows = allLives.map(live => ({
+                    subdomain: live.host || '',
+                    program: live.program || '',
+                    domain: live.domain || '',
+                    ips: live.ips || [],
+                    ipsHTML: Array.isArray(live.ips)
+                        ? live.ips.map(ip => `<span class="ip-tag">${escapeHTML(ip)}</span>`).join(' ')
+                        : escapeHTML(live.ips),
+                    last_seen: live.last_seen || '',
+                    sources: live.sources || [],
+                }));
+
+                tableWrapper.style.display = 'block';
+                applyFilters();
+
+            } catch (err) {
+                loading.style.display = 'none';
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = `☠️ Error: ${err.message}`;
+            }
+        }
+
+        // Event listeners
+        document.getElementById('programFilter').addEventListener('change', () => { currentPage = 1; applyFilters(); });
+        document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; applyFilters(); });
+        document.getElementById('sourceFilter').addEventListener('change', () => { currentPage = 1; applyFilters(); });
+
+        loadData();
+    </script>
+</body>
+</html>

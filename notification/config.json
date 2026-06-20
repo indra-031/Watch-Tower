@@ -1,0 +1,22 @@
+{
+    "telegram": {
+        "token": "YOUR_BOT_TOKEN_HERE",
+        "chat_id": "YOUR_CHAT_ID_HERE",
+        "topic_id": null,
+        "enabled": false
+    },
+    "discord": {
+        "webhook_url": "YOUR_WEBHOOK_URL_HERE",
+        "enabled": false
+    },
+    "notifications": {
+        "new_subdomain": true,
+        "new_live_host": true,
+        "new_http_service": true,
+        "status_change": true,
+        "nuclei_finding": true,
+        "pipeline_start": false,
+        "pipeline_complete": true,
+        "errors": true
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "program_name": "test",
+    "scopes": [
+        "test1.com",
+        "test2.com"
+    ],
+    "ooscopes": [
+        "test3.com"
+    ]
+}
+
+# use this example for your targets and save file in /programs/ and save as a json file like walmart.json

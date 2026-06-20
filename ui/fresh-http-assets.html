@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☘️ WatchTower — Fresh HTTP Assets</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☘️</text></svg>">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --card-bg: #161b22;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --muted: #8b949e;
+            --blue: #58a6ff;
+            --green: #3fb950;
+            --yellow: #d29922;
+            --red: #f85149;
+            --purple: #bc8cff;
+            --hover: #1e2530;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 1.5em;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: var(--blue);
+        }
+
+        h1 {
+            color: var(--green);
+            font-size: 1.8em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--green);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .stat-dot.green { background: var(--green); }
+        .stat-dot.yellow { background: var(--yellow); }
+        .stat-dot.red { background: var(--red); }
+
+        .stat-value {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 0.85em;
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        th {
+            background: linear-gradient(180deg, #0d1117, #161b22);
+            color: var(--blue);
+            font-weight: 600;
+            font-size: 0.82em;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        tr:hover {
+            background-color: var(--hover);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        td {
+            font-size: 0.9em;
+        }
+
+        td:first-child {
+            color: var(--muted);
+            text-align: center;
+            width: 40px;
+        }
+
+        .host-cell {
+            color: #79c0ff;
+            font-weight: 600;
+        }
+
+        .url-cell a {
+            color: var(--blue);
+            text-decoration: none;
+        }
+
+        .url-cell a:hover {
+            text-decoration: underline;
+        }
+
+        .status-2xx { color: var(--green); }
+        .status-3xx { color: var(--yellow); }
+        .status-4xx { color: var(--red); }
+        .status-5xx { color: var(--red); }
+
+        .tech-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            margin: 1px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            background: rgba(88, 166, 255, 0.1);
+            color: var(--blue);
+        }
+
+        .ip-tag {
+            display: inline-block;
+            padding: 2px 6px;
+            margin: 1px;
+            border-radius: 4px;
+            font-size: 0.78em;
+            background: rgba(188, 140, 255, 0.1);
+            color: var(--purple);
+            font-family: 'Fira Code', monospace;
+        }
+
+        .title-cell {
+            max-width: 250px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+        }
+
+        .loading .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--border);
+            border-top-color: var(--blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Error */
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: var(--red);
+            font-size: 1.1em;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 0.8em;
+        }
+
+        footer a {
+            color: var(--muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.3em; }
+            .stats-bar { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- Header -->
+        <div class="header">
+            <a href="/" class="back-btn" title="Back to Dashboard">←</a>
+            <h1>☘️ Fresh HTTP Assets</h1>
+            <span class="badge">Last 24 Hours</span>
+        </div>
+        <p class="subtitle">Newly discovered HTTP/HTTPS services from all monitored programs</p>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-item">
+                <span class="stat-dot green"></span>
+                <span class="stat-value" id="totalCount">—</span>
+                <span class="stat-label">Total</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-dot green"></span>
+                <span class="stat-value" id="count200">—</span>
+                <span class="stat-label">2xx</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-dot yellow"></span>
+                <span class="stat-value" id="count300">—</span>
+                <span class="stat-label">3xx</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-dot red"></span>
+                <span class="stat-value" id="count400">—</span>
+                <span class="stat-label">4xx/5xx</span>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px;">Loading fresh HTTP assets...</p>
+        </div>
+
+        <!-- Error -->
+        <div class="error" id="errorMsg" style="display: none;"></div>
+
+        <!-- Table -->
+        <div class="table-wrapper" id="tableWrapper" style="display: none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Host</th>
+                        <th>URL</th>
+                        <th>Status</th>
+                        <th>Title</th>
+                        <th>IPs</th>
+                        <th>Technologies</th>
+                        <th>Web Server</th>
+                        <th>Last Seen</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+        <footer>
+            <a href="/">← Back to Dashboard</a>
+        </footer>
+    </div>
+
+    <script>
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[tag] || tag));
+        }
+
+        function getStatusClass(code) {
+            const s = String(code);
+            if (s.startsWith('2')) return 'status-2xx';
+            if (s.startsWith('3')) return 'status-3xx';
+            if (s.startsWith('4') || s.startsWith('5')) return 'status-5xx';
+            return '';
+        }
+
+        async function loadFreshHTTP() {
+            const loading = document.getElementById('loading');
+            const errorMsg = document.getElementById('errorMsg');
+            const tableWrapper = document.getElementById('tableWrapper');
+            const tbody = document.getElementById('tableBody');
+
+            try {
+                // Try all programs - collect fresh HTTP from each
+                const programsRes = await fetch('/api/programs');
+                const programs = await programsRes.json();
+
+                let allServices = [];
+                const now = new Date();
+
+                for (const [progName, progData] of Object.entries(programs)) {
+                    try {
+                        const res = await fetch(`/api/http/${progName}/fresh`);
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.http_services) {
+                                allServices.push(...data.http_services.map(s => ({
+                                    ...s,
+                                    program: progName
+                                })));
+                            }
+                        }
+                    } catch (e) {
+                        // Skip failed programs
+                    }
+                }
+
+                loading.style.display = 'none';
+
+                if (!allServices.length) {
+                    errorMsg.style.display = 'block';
+                    errorMsg.textContent = 'No fresh HTTP assets found in the last 24 hours.';
+                    return;
+                }
+
+                // Sort by last_seen descending
+                allServices.sort((a, b) => (b.last_seen || '').localeCompare(a.last_seen || ''));
+
+                tableWrapper.style.display = 'block';
+
+                // Stats
+                const count200 = allServices.filter(s => String(s.status_code).startsWith('2')).length;
+                const count300 = allServices.filter(s => String(s.status_code).startsWith('3')).length;
+                const count400 = allServices.filter(s => String(s.status_code).startsWith('4') || String(s.status_code).startsWith('5')).length;
+
+                document.getElementById('totalCount').textContent = allServices.length;
+                document.getElementById('count200').textContent = count200;
+                document.getElementById('count300').textContent = count300;
+                document.getElementById('count400').textContent = count400;
+
+                // Build table
+                allServices.forEach((service, index) => {
+                    const ips = Array.isArray(service.ips) 
+                        ? service.ips.map(ip => `<span class="ip-tag">${escapeHTML(ip)}</span>`).join(' ')
+                        : escapeHTML(service.ips);
+                    
+                    const techs = Array.isArray(service.tech) 
+                        ? service.tech.map(t => `<span class="tech-tag">${escapeHTML(t)}</span>`).join(' ')
+                        : '';
+
+                    const statusClass = getStatusClass(service.status_code);
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td class="host-cell">${escapeHTML(service.host)}</td>
+                        <td class="url-cell">
+                            <a href="${escapeHTML(service.url)}" target="_blank" rel="noopener">
+                                ${escapeHTML(service.url)}
+                            </a>
+                        </td>
+                        <td class="${statusClass}"><strong>${escapeHTML(service.status_code)}</strong></td>
+                        <td class="title-cell" title="${escapeHTML(service.title)}">${escapeHTML(service.title)}</td>
+                        <td>${ips}</td>
+                        <td>${techs}</td>
+                        <td>${escapeHTML(service.webserver)}</td>
+                        <td>${escapeHTML(service.last_seen)}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+            } catch (err) {
+                loading.style.display = 'none';
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = `☠️ Error: ${err.message}`;
+            }
+        }
+
+        loadFreshHTTP();
+    </script>
+</body>
+</html>
